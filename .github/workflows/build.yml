@@ -1,10 +1,9 @@
-
 name: Build HEXNODE APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, master]
 
 jobs:
   build:
@@ -20,29 +19,33 @@ jobs:
           distribution: temurin
           java-version: '17'
 
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
       - name: Extrair projeto
         run: |
-          unzip -o HEXNODE_ANDROID_PROJECT.zip -d android_project
+          unzip -o HEXNODE_ANDROID_PROJECT.zip -d extracted
 
-      - name: Localizar Gradle
+      - name: Localizar projeto Android
         run: |
-          GRADLE_FILE=$(find android_project -name gradlew -type f | head -n 1)
-          if [ -z "$GRADLE_FILE" ]; then
-            echo "Arquivo gradlew não encontrado no ZIP."
+          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
+          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
+            echo "Projeto Android não encontrado."
             exit 1
           fi
-          echo "GRADLE_DIR=$(dirname "$GRADLE_FILE")" >> $GITHUB_ENV
+          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
 
       - name: Compilar APK
-        run: |
-          cd "$GRADLE_DIR"
-          chmod +x gradlew
-          ./gradlew assembleDebug
+        run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: HEXNODE-APK
-          path: android_project/**/build/outputs/apk/debug/*.apk
+          path: extracted/**/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-concurrency: 
