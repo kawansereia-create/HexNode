@@ -1,3 +1,4 @@
+
 name: Build HEXNODE APK
 
 on:
@@ -20,7 +21,9 @@ jobs:
           java-version: '17'
 
       - name: Preparar Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: platform-tools
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -33,7 +36,7 @@ jobs:
 
       - name: Localizar projeto Android
         run: |
-          PROJECT_DIR=$(dirname "$(find extracted -name settings.gradle.kts -o -name settings.gradle | head -n 1)")
+          PROJECT_DIR=$(dirname "$(find extracted \( -name settings.gradle.kts -o -name settings.gradle \) | head -n 1)")
           if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
             echo "Projeto Android não encontrado."
             exit 1
