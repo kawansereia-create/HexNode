@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>HEXNODE</title>
+<style>
+:root{color-scheme:dark;--red:#ff171f;--red2:#a90010;--bg:#050506;--panel:#111113;--muted:#9a9698;--line:#492024}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;background:#050506;color:#f7f3f3;font-family:Arial,system-ui,sans-serif}body{min-height:100vh;background:radial-gradient(ellipse at 78% 0%,#3b080d 0,transparent 34%),linear-gradient(120deg,#050505,#100506 58%,#050505)}
+header{height:66px;padding:10px 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #3d0a10;background:#080607;box-shadow:0 4px 24px #000;position:relative;z-index:2}
+.brand{font-size:30px;font-weight:1000;letter-spacing:2px;font-style:italic;text-shadow:2px 2px #75000a}.brand span{color:var(--red)}.tag{font-size:9px;color:#ddd;letter-spacing:3px;margin:1px 0 0 3px}.edition{font-size:10px;color:#ff555b;letter-spacing:2px}
+.shell{display:grid;grid-template-columns:112px minmax(0,1fr);min-height:calc(100vh - 66px)}nav{background:#080708;border-right:1px solid #3d1116;padding:22px 9px;display:flex;flex-direction:column;gap:12px}nav a{color:#aaa;text-decoration:none;text-align:center;padding:14px 4px;border-radius:12px;font-size:11px;font-weight:700}nav a:first-child{color:#ff333a;border:1px solid #b50912;background:#210609;box-shadow:0 0 18px #a0000b}nav b{display:block;font-size:23px;margin-bottom:6px;color:inherit}
+main{width:100%;max-width:1600px;margin:0 auto;padding:18px 22px 24px;min-width:0}.hero{min-height:205px;position:relative;overflow:hidden;padding:24px 28px;border:1px solid #60121a;border-radius:5px;background:radial-gradient(ellipse at 83% 48%,#650b13 0,transparent 34%),linear-gradient(100deg,#100607 0%,#190609 52%,#080607 100%);box-shadow:0 10px 35px #0009}.hero:after{content:'◉';position:absolute;right:8%;top:-45px;font-size:220px;color:#a50b16;opacity:.13;text-shadow:0 0 35px red;transform:rotate(-15deg)}.hero-copy{position:relative;z-index:1;max-width:650px}.eyebrow{font-size:10px;letter-spacing:4px;color:#ff444b;font-weight:900}.hero h1{font-size:clamp(34px,5vw,66px);font-weight:1000;font-style:italic;letter-spacing:-2px;line-height:.95;margin:12px 0 8px;text-shadow:3px 3px #76000b}.hero h1 span{color:#ff2029}.hero p{font-size:12px;color:#c5b9ba;letter-spacing:1px;margin:0 0 18px}.actions{display:flex;gap:12px;max-width:650px}
+button{border:1px solid #b50c17;border-radius:8px;padding:13px 17px;font-weight:900;font-size:12px;letter-spacing:.5px;color:#fff;background:linear-gradient(110deg,#f51c27,#97000b);box-shadow:0 0 14px #b0000b66;cursor:pointer}button.secondary{background:linear-gradient(110deg,#19090b,#0c0809);border-color:#5a171d;color:#eee;box-shadow:none}.actions button{flex:1}
+.section{display:flex;align-items:center;justify-content:space-between;margin:23px 2px 12px;border-left:5px solid var(--red);padding-left:12px}.section h2{font-size:19px;margin:0;font-weight:900}.count{color:#bbb;font-size:11px}.tools{display:flex;gap:8px;margin:12px 0}.tools input{flex:1;min-width:0;background:#101012;border:1px solid #4d282c;border-radius:8px;padding:13px;color:#fff;font-size:13px;outline:none}.tools input:focus{border-color:#f22}.tools button{padding:10px 14px}
+#library{display:grid;grid-template-columns:repeat(auto-fill,minmax(185px,1fr));gap:12px}.empty{display:block!important;border:1px dashed #642027;border-radius:9px;padding:28px;text-align:center;color:#aaa;font-size:12px;line-height:1.7;background:#0c090a}.item{display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;background:linear-gradient(#171012,#090809);border:1px solid #542027;border-radius:10px;overflow:hidden;min-width:0;box-shadow:0 6px 18px #0009}.cover{height:105px;width:100%;border-radius:0;background:radial-gradient(circle at 50% 50%,#8d111b,#190609 65%,#080607);display:grid;place-items:center;font-size:38px;color:#ff3039;text-shadow:0 0 20px red}.info{padding:10px 11px 3px;min-width:0}.info strong{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:14px}.info small{color:#aaa;font-size:10px}.item button{margin:8px 10px 10px;width:calc(100% - 20px);padding:10px}.item button.secondary{margin-top:0}
+.foot{text-align:center;color:#d21b25;font-size:10px;letter-spacing:4px;padding:22px 0 4px;border-top:1px solid #7c1019;margin-top:24px}
+#viewer{display:none;position:fixed;inset:0;background:#050506;z-index:5;flex-direction:column}.vtop{height:54px;display:flex;align-items:center;gap:12px;padding:0 12px;background:#100709;border-bottom:1px solid #5b1018}.vtop button{width:auto;padding:8px 13px}.vtitle{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:700}iframe{border:0;width:100%;height:calc(100% - 54px);background:white}.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#25090d;border:1px solid #c11;color:white;padding:11px 16px;border-radius:9px;font-size:12px;z-index:20;display:none;max-width:90%}input[type=file]{display:none}
+@media(max-width:650px){header{height:58px;padding:8px 14px}.brand{font-size:24px}.edition{font-size:8px}.shell{display:block;min-height:calc(100vh - 58px)}nav{display:flex;flex-direction:row;justify-content:space-around;padding:5px 6px;border-right:0;border-bottom:1px solid #421017;gap:3px}nav a{flex:1;padding:8px 2px;font-size:9px}nav b{font-size:17px;margin-bottom:2px}main{padding:12px 11px 20px}.hero{min-height:205px;padding:20px 16px}.hero:after{right:-3%;top:8px;font-size:150px}.hero h1{font-size:42px}.hero p{max-width:80%;font-size:11px;line-height:1.45}.actions{gap:7px}.actions button{padding:12px 7px;font-size:10px}.section{margin-top:19px}.section h2{font-size:16px}#library{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.cover{height:95px}.info{padding:8px 9px 2px}.info strong{font-size:12px}.item button{margin:7px 8px 8px;width:calc(100% - 16px);padding:9px}.foot{font-size:8px;letter-spacing:2px}}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+</head>
+<body>
+<header><div><div class="brand">HEX<span>NODE</span></div><div class="tag">SEUS JOGOS. SEM LIMITES.</div></div><div class="edition">ANDROID EDITION</div></header>
+<div class="shell"><nav><a href="#home"><b>⌂</b>Início</a><a href="#library"><b>🎮</b>Biblioteca</a><a href="#library"><b>▣</b>Arquivos</a><a href="#settings"><b>⚙</b>Configurações</a></nav>
+<main id="home">
+<section class="hero"><div class="hero-copy"><div class="eyebrow">SUA CENTRAL DE JOGOS</div><h1>HEX<span>NODE</span></h1><p>RODE • ORGANIZE • JOGUE — TUDO EM UM SÓ LUGAR</p><div class="actions"><button onclick="document.getElementById('picker').click()">＋ SELECIONAR ARQUIVO</button><button class="secondary" onclick="document.getElementById('picker').click()">▰ IMPORTAR JOGO ZIP</button></div><input id="picker" type="file" accept=".html,.htm,.zip,text/html,application/zip"></div></section>
+<div class="section"><h2>MEUS JOGOS</h2><span class="count" id="count">0 JOGOS ENCONTRADOS</span></div>
+<div class="tools"><input id="searchGames" type="search" placeholder="⌕  Buscar na biblioteca..." oninput="filterGames()"><button class="secondary" onclick="$('searchGames').value='';filterGames()">✕</button></div>
+<div id="library" class="empty">Sua biblioteca está vazia.<br>Importe um arquivo .HTML ou um pacote .ZIP para começar.</div>
+<div class="foot">H E X N O D E　 •　 UMA NOVA FORMA DE JOGAR</div>
+</main></div>
+<div id="viewer"><div class="vtop"><button class="secondary" onclick="closeGame()">VOLTAR</button><div class="vtitle" id="vtitle">Jogo</div><button class="secondary" onclick="reloadGame()">↻</button></div><iframe id="frame" sandbox="allow-scripts allow-forms allow-pointer-lock allow-same-origin allow-modals allow-popups"></iframe></div>
+<div class="toast" id="toast"></div>
+<script>
+const DB='hexnode-library',STORE='games';let db,current=null,frameUrl=null;
+const $=id=>document.getElementById(id);
+function toast(s){$('toast').textContent=s;$('toast').style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').style.display='none',2800)}
+function openDB(){return new Promise((ok,no)=>{let r=indexedDB.open(DB,1);r.onupgradeneeded=()=>r.result.createObjectStore(STORE,{keyPath:'id'});r.onsuccess=()=>{db=r.result;ok()};r.onerror=()=>no(r.error)})}
+function req(r){return new Promise((ok,no)=>{r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+const all=()=>req(db.transaction(STORE).objectStore(STORE).getAll()),put=x=>req(db.transaction(STORE,'readwrite').objectStore(STORE).put(x)),del=id=>req(db.transaction(STORE,'readwrite').objectStore(STORE).delete(id));
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+async function render(){let a=await all();$('count').textContent=a.length+' JOGO'+(a.length===1?'':'S')+' ENCONTRADO'+(a.length===1?'':'S');if(!a.length){$('library').className='empty';$('library').innerHTML='Sua biblioteca está vazia.<br>Importe um arquivo .HTML ou um pacote .ZIP para começar.';return}
+$('library').className='';$('library').innerHTML=a.map(x=>`<div class="item" data-name="${esc(x.name.toLowerCase())}"><div class="cover">🎮</div><div class="info"><strong>${esc(x.name)}</strong><small>${x.kind==='zip'?'JOGO ZIP':'JOGO HTML'} • ${new Date(x.added).toLocaleDateString('pt-BR')}</small></div><button onclick="play('${x.id}')">▶ JOGAR</button><button class="secondary" onclick="removeGame('${x.id}')">REMOVER</button></div>`).join('');filterGames()}
+function filterGames(){let q=($('searchGames')?.value||'').toLowerCase();document.querySelectorAll('#library .item').forEach(el=>el.style.display=el.dataset.name.includes(q)?'flex':'none')}
+async function importFile(f){if(!f)return;let ext=f.name.split('.').pop().toLowerCase();if(!['html','htm','zip'].includes(ext)){toast('Formato não suportado. Escolha HTML ou ZIP.');return}
+try{let project;if(ext==='zip'){if(!window.JSZip)throw Error('O leitor ZIP precisa de internet na primeira utilização.');let z=await JSZip.loadAsync(f),htmls=Object.keys(z.files).filter(n=>!z.files[n].dir&&/\.html?$/i.test(n));if(!htmls.length)throw Error('Não encontrei arquivo HTML dentro do ZIP.');htmls.sort((a,b)=>rank(a)-rank(b)||a.length-b.length);let entries={};for(let n of Object.keys(z.files)){let q=z.files[n];if(!q.dir)entries[n]=await q.async('base64')}project={kind:'zip',entries,main:htmls[0]}}
+else project={kind:'html',html:await f.text(),name:f.name};
+await put({id:crypto.randomUUID?crypto.randomUUID():String(Date.now()),name:f.name.replace(/\.(html?|zip)$/i,''),kind:project.kind,project,added:Date.now()});await render();toast('Jogo adicionado à biblioteca!')}
+catch(e){toast(e.message||'Não foi possível importar o arquivo.')}}
+function rank(n){let b=n.split('/').pop();return /^(index|main|game)\.html?$/i.test(b)?0:1}
+$('picker').addEventListener('change',e=>{importFile(e.target.files[0]);e.target.value=''});
+async function removeGame(id){if(!confirm('Remover este jogo da biblioteca?'))return;await del(id);render();toast('Jogo removido.')}
+async function play(id){let x=(await all()).find(y=>y.id===id);if(!x)return;current=x;let html=x.project.kind==='html'?x.project.html:await buildZipHtml(x.project);showGame(html,x.name)}
+async function buildZipHtml(p){let map={};for(let [name,b64] of Object.entries(p.entries)){let ext=name.split('.').pop().toLowerCase(),mime=({html:'text/html',htm:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',svg:'image/svg+xml',mp3:'audio/mpeg',wav:'audio/wav',ogg:'audio/ogg',mp4:'video/mp4',woff:'font/woff',woff2:'font/woff2',json:'application/json'})[ext]||'application/octet-stream';map[name]='data:'+mime+';base64,'+b64}
+let html=decodeBase64(p.entries[p.main]);let base=p.main.includes('/')?p.main.slice(0,p.main.lastIndexOf('/')+1):'';
+function resolve(path){let clean=decodeURIComponent(path.split(/[?#]/)[0]).replace(/^\.\//,'');let parts=(base+clean).split('/'),out=[];for(let s of parts){if(s==='..')out.pop();else if(s!=='.'&&s)out.push(s)}let key=out.join('/');return map[key]||map[clean]||null}
+html=html.replace(/(src|href|poster|data)\s*=\s*(["'])(?!data:|https?:|\/\/|#|javascript:)([^"']+)\2/gi,(all,attr,q,path)=>{let u=resolve(path);return u?attr+'='+q+u+q:all});
+html=html.replace(/url\((["']?)(?!data:|https?:|\/\/|#)([^)"']+)\1\)/gi,(all,q,path)=>{let u=resolve(path.trim());return u?'url("'+u+'")':all});
+return html}
+function decodeBase64(s){let bin=atob(s),bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));return new TextDecoder().decode(bytes)}
+function showGame(html,name){$('home').style.display='none';$('viewer').style.display='flex';$('vtitle').textContent=name;setFrame(html)}
+function setFrame(html){if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=URL.createObjectURL(new Blob([html],{type:'text/html'}));$('frame').src=frameUrl}
+function reloadGame(){if(current)play(current.id)}
+function closeGame(){$('frame').src='about:blank';$('viewer').style.display='none';$('home').style.display='block';if(frameUrl)URL.revokeObjectURL(frameUrl);frameUrl=null;current=null}
+window.hexnodeBack=()=>{if($('viewer').style.display==='flex')closeGame()};
+openDB().then(render).catch(()=>toast('Erro ao abrir a biblioteca local.'));
+</script>
+</body></html>
