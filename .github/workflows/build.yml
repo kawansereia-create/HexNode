@@ -21,94 +21,21 @@ jobs:
 
       - name: Preparar Android SDK
         uses: android-actions/setup-android@v4
-        with:
-          packages: platform-tools
 
       - name: Instalar Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
 
-      - name: Extrair projeto
-        run: |
-          unzip -o HEXNODE_ANDROID_PROJECT.zip -d extracted
-
-      - name: Localizar projeto Android
-        run: |
-          PROJECT_DIR=$(dirname "$(find extracted \( -name settings.gradle.kts -o -name settings.gradle \) | head -n 1)")
-          if [ -z "$PROJECT_DIR" ] || [ "$PROJECT_DIR" = "extracted" ]; then
-            echo "Projeto Android não encontrado."
-            exit 1
-          fi
-          echo "PROJECT_DIR=$PROJECT_DIR" >> $GITHUB_ENV
-
-      - name: Corrigir compatibilidade Java e Kotlin
-        run: |
-          python3 <<'PY'
-          from pathlib import Path
-          import re, os, sys
-
-          root = Path(os.environ["PROJECT_DIR"])
-          candidates = list(root.glob("**/app/build.gradle.kts"))
-          if not candidates:
-              print("Não encontrei app/build.gradle.kts dentro do projeto.")
-              sys.exit(1)
-
-          path = candidates[0]
-          source = path.read_text()
-
-          def remove_block(text, block_name):
-              pattern = re.compile(r'(?m)^([ \t]*)' + re.escape(block_name) + r'\s*\{')
-              match = pattern.search(text)
-              while match:
-                  start = match.start()
-                  brace = text.find("{", match.start())
-                  depth = 0
-                  end = None
-                  for i in range(brace, len(text)):
-                      if text[i] == "{":
-                          depth += 1
-                      elif text[i] == "}":
-                          depth -= 1
-                          if depth == 0:
-                              end = i + 1
-                              break
-                  if end is None:
-                      break
-                  text = text[:start] + text[end:]
-                  match = pattern.search(text)
-              return text
-
-          source = remove_block(source, "compileOptions")
-          source = remove_block(source, "kotlinOptions")
-
-          android_match = re.search(r'(?m)^android\s*\{', source)
-          if not android_match:
-              print("Bloco android não encontrado em", path)
-              sys.exit(1)
-
-          insert_at = android_match.end()
-          settings = '''
-              compileOptions {
-                  sourceCompatibility = JavaVersion.VERSION_17
-                  targetCompatibility = JavaVersion.VERSION_17
-              }
-
-              kotlinOptions {
-                  jvmTarget = "17"
-              }
-          '''
-          source = source[:insert_at] + settings + source[insert_at:]
-          path.write_text(source)
-          print("Compatibilidade Java/Kotlin ajustada para 17 em", path)
-          PY
+      - name: Instalar componentes Android
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Compilar APK
-        run: gradle -p "$PROJECT_DIR" assembleDebug --stacktrace
+        run: gradle assembleDebug --stacktrace
 
       - name: Disponibilizar APK
         uses: actions/upload-artifact@v4
         with:
           name: HEXNODE-APK
-          path: extracted/**/build/outputs/apk/debug/*.apk
+          path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
