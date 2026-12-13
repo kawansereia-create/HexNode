@@ -1,0 +1,48 @@
+
+name: Build HEXNODE APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Extrair projeto
+        run: |
+          unzip -o HEXNODE_ANDROID_PROJECT.zip -d android_project
+
+      - name: Localizar Gradle
+        run: |
+          GRADLE_FILE=$(find android_project -name gradlew -type f | head -n 1)
+          if [ -z "$GRADLE_FILE" ]; then
+            echo "Arquivo gradlew não encontrado no ZIP."
+            exit 1
+          fi
+          echo "GRADLE_DIR=$(dirname "$GRADLE_FILE")" >> $GITHUB_ENV
+
+      - name: Compilar APK
+        run: |
+          cd "$GRADLE_DIR"
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: HEXNODE-APK
+          path: android_project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+concurrency: 
